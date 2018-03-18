@@ -4,6 +4,7 @@ First of all, it is necessary to install two different operating systems on the 
 We decided to install Raspbian as our 32 bit OS, you can find it on the official website of <a href="https://www.raspberrypi.org/downloads/">Raspberry Pi</a>. You can watch this <a href="https://vimeo.com/90518800">video</a> to install it.
 
 For the 64 bit OS, we decided to install Gentoo. The Bootable 64-bit Gentoo image for the Raspberry Pi 3, a step by step guide for its installation and the full documentation can be found at this Github <a href="https://github.com/sakaki-/gentoo-on-rpi3-64bit">repository</a>.
+You will need a tool to burn images to SD cards, such as <a href="https://etcher.io/">Etcher</a> and a tool to reset your SD card such as <a href="https://www.sdcard.org/downloads/formatter_4/#download">SD Formatter</a>.
 
 When the boot is completed, you should verify to have on your OS a working version of the GNU Project Debugger (<a href="https://www.gnu.org/software/gdb/">GDB</a>) for debugging purposes.
 
