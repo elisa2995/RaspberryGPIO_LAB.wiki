@@ -8,7 +8,7 @@ You will need a tool to burn images to SD cards, such as <a href="https://etcher
 
 When the boot is completed, you should verify to have on your OS a working version of the GNU Project Debugger (<a href="https://www.gnu.org/software/gdb/">GDB</a>) for debugging purposes.
 
-To work with the Raspberry Pi you could simply attach it to a monitor, a mouse and a keyboard but you can also work with it remotely from our laptop.
+To work with the Raspberry Pi you could simply attach it to a monitor, a mouse and a keyboard but you can also work with it remotely from your laptop.
 
 <h3> Working remotely with the Raspberry Pi</h3>
 To work remotely with our board, we had to link it with an ethernet cable to a modem; in this way, we were able to access it exploiting the network protocol SSH.
