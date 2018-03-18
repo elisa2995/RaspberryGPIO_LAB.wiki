@@ -4,14 +4,12 @@ GPIO pins can be configured as either general-purpose input, general-purpose out
 <img src="https://github.com/elisa2995/ARM32-64isa/blob/master/media/gpioPI3.png"></img><br>
 The chip integrated into the Raspberry Pi 3 is the BCM2835 Broadcom chip, you can find [here](https://www.raspberrypi.org/documentation/hardware/raspberrypi/bcm2835/BCM2835-ARM-Peripherals.pdf) (at page 89) the peripheral specification.
 
-To better understand how to work with the GPIO, we run, both in [32 bit](https://github.com/elisa2995/ARM32-64isa/blob/master/32bit/GPIO/01_BlinkLED/cLED/LED.c) and [64 bit](https://github.com/elisa2995/ARM32-64isa/blob/master/64bit/GPIO/01_BlinkLED/cLED/LED.c), a program in C that exploits functions of [WiringPi](http://wiringpi.com/), a GPIO Interface library for the Raspberry Pi. We looked at the source code of the library to see in detail which steps have to be done to enter the memory and manage the GPIO. <br>
-
 Then we focused our attention on how to manage the GPIO using ARM Assembly and we received a big help from the book "Introduction to Computer Organization, ARM Assembly Language Using the Raspberry Pi" by Robert G. Plantz. You can find [here](http://bob.cs.sonoma.edu/IntroCompOrg-RPi/chp-gpio.html) the part about the GPIO.
 From it, we learned how the memory access works and how to configure and use GPIO pins in ARM Assembly.
 
 <h3>Memory access</h3>
 Direct accessing of the peripheral address space is not possible from an application program. Linux provides  <code>/dev/mem</code>, a character device file that is an image of the main memory of the computer. It's not safe to enter and make changes to this file because you can touch every portion of the memory, not only the one regarding the GPIO.
-Because of this, it's possible to enter it only as <code>root</code>. In Raspbian there is a device file called <code>/dev/gpiomem</code> that allows you to enter only the GPIO portion of the memory and so it can be accessed also by normal users. <br>In our 32 bit implementation we only used this image except for the last program, (<a href="https://github.com/elisa2995/ARM32-64isa/wiki/GPIO-05-DistanceTimer">DistanceTimer</a>). In that program we need to enter not only the GPIO memory area but also the one related to the System Timer, so we used <code>/dev/mem</code>. Instead in the 64 bit implementation we always access <code>/dev/mem</code>. <br>
+Because of this, it's possible to enter it only as <code>root</code>. In Raspbian there is a device file called <code>/dev/gpiomem</code> that allows you to enter only the GPIO portion of the memory and so it can be accessed also by normal users. <br>In our 32 bit implementation we only used this image except for the last program, (<a href="https://github.com/elisa2995/RaspberryGPIOPolling/tree/master/LabDistanceSensor">DistanceTimer</a>). In that program we need to enter not only the GPIO memory area but also the one related to the System Timer, so we used <code>/dev/mem</code>. Instead in the 64 bit implementation we always access <code>/dev/mem</code>. <br>
 To be able to use the memory you have first to open the device file and then map the portion of memory that you need. You have to use:
 <ul>
 <li><a href="http://man7.org/linux/man-pages/man2/open.2.html"><code>int open(const char *pathname, int flags)</code></a><br> which opens the file specified by <code>pathname</code> and returns a file descriptor, a non-negative integer number  that can be use subsequenquently for others system calls. <code>flags</code> specifies the open mode (read/write/read and write/...) in which you want to open the file.</li>
@@ -42,11 +40,9 @@ If you want to read the level of a GPIO pin, usually an input one, you can acces
  
 
 <h3>Our programs</h3> 
-We created different programs that uses the GPIO:
+We created different programs that uses the GPIO to study the polling:
 <ul>
-<li><a href="https://github.com/elisa2995/ARM32-64isa/wiki/GPIO-01_BlinkLED">BlinkLED</a>: simple program that configures a pin as output and blinks a LED connected to it.</li>
-<li> <a href="https://github.com/elisa2995/ARM32-64isa/wiki/GPIO-02_Button">Button</a>: simple program that configures a pin as input and counts how many times a button connected to the pin is pressed.</li>
-<li> <a href="https://github.com/elisa2995/ARM32-64isa/wiki/GPIO-03_ButtonLED">ButtonLED</a>: it combines the two previous programs, blinking a LED when a button is pressed.</li>
-<li> <a  href="https://github.com/elisa2995/ARM32-64isa/wiki/GPIO-04_Distance">Distance</a>: program that interacts with an ultrasound distance sensor and tells the user if an object has been detected.</li>
-<li> <a href="https://github.com/elisa2995/ARM32-64isa/wiki/GPIO-05-DistanceTimer">DistanceTimer</a>: program that integrates the previous one, exploiting the functionalities of the System Timer of the GPIO (see Broadcom peripheral <a href="https://www.raspberrypi.org/documentation/hardware/raspberrypi/bcm2835/BCM2835-ARM-Peripherals.pdf">specification</a>, page 172) to calculate the distance at which an object is detected.</li>
+<li>LabButtonCounter</li>
+<li>LabButtonLED</li>
+<li>LabDistanceSensor</li>
 </ul>
