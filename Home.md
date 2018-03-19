@@ -1,14 +1,18 @@
+The aim of this laboratory is to learn how to use the GPIO of the Raspberry PI model B and evaluate effects of polling.
 <h3> Setup</h3>
 First of all, it is necessary to install two different operating systems on the Raspberry Pi, one working at 32 bits and one at 64 bits. It's recommended to use two different SD cards.
 
 We decided to install Raspbian as our 32 bit OS, you can find it on the official website of <a href="https://www.raspberrypi.org/downloads/">Raspberry Pi</a>. You can watch this <a href="https://vimeo.com/90518800">video</a> to install it.
-
+<br>
 For the 64 bit OS, we decided to install Gentoo. The Bootable 64-bit Gentoo image for the Raspberry Pi 3, a step by step guide for its installation and the full documentation can be found at this Github <a href="https://github.com/sakaki-/gentoo-on-rpi3-64bit">repository</a>.
-You will need a tool to burn images to SD cards, such as <a href="https://etcher.io/">Etcher</a> and a tool to reset your SD card such as <a href="https://www.sdcard.org/downloads/formatter_4/#download">SD Formatter</a>.
+You will have to take this basic steps:
+- Reset your SD card with a tool like <a href="https://www.sdcard.org/downloads/formatter_4/#download">SD Formatter</a>
+- Burn the image onto the SD card, you can use <a href="https://etcher.io/">Etcher</a>
 
-When the boot is completed, you should verify to have on your OS a working version of the GNU Project Debugger (<a href="https://www.gnu.org/software/gdb/">GDB</a>) for debugging purposes.
+When the boot is completed, you should verify to have on your OS a working version of the GNU Project Debugger (<a href="https://www.gnu.org/software/gdb/">GDB</a>) for debugging purposes. It is already installed on Raspbian, while on Gentoo you have to run
+<code>sudo emerge gdb</code>
 
-To work with the Raspberry Pi you could simply attach it to a monitor, a mouse and a keyboard but you can also work with it remotely from your laptop.
+To work with the Raspberry Pi you can simply attach it to a monitor, a mouse and a keyboard but you can also work with it remotely from your laptop.
 
 <h3> Working remotely with the Raspberry Pi</h3>
 To work remotely with our board, we had to link it with an ethernet cable to a modem; in this way, we were able to access it exploiting the network protocol SSH.
