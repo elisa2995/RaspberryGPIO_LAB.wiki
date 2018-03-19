@@ -14,11 +14,11 @@ The program consists of 3 source files, each of them implementing a different fu
 In this program we need to :
 <ol>
 <li><a href="https://github.com/elisa2995/RaspberryGPIO_LAB/wiki/LabButtonCounter#mapping">Map the GPIO memory to a main memory location so that we can access it</a> </li>
-<li><a hfre="https://github.com/elisa2995/RaspberryGPIO_LAB/wiki/LabButtonCounter#configure">Configure the pin function to input </a></li>
+<li><a href="https://github.com/elisa2995/RaspberryGPIO_LAB/wiki/LabButtonCounter#configure">Configure the pin function to input </a></li>
 <li><a href="https://github.com/elisa2995/RaspberryGPIO_LAB/wiki/LabButtonCounter#readState">Read the state of the button and decrement consequently a counter</a></li>
 </ol>
 
-<h4 id="mapping">1 - Mapping the GPIO memory to a main memory location</h4>
+<h4 id="mapping">Mapping the GPIO memory to a main memory location</h4>
 
 As explained in the introduction, we first need to open the device file, which in case we're working with Raspbian (32bits) is <code>dev/gpiomem</code>, while in Gentoo (64bits) is <code>dev/mem</code>. 
 Calling the open function is straightforward: since it needs 2 parameters, we need to load them in the first two registers (r0,r1 - x0,x1) as established by the Procedure Call Standard. Then we just branch and link to the function, which will return in register r0(/x0) the file descriptor.
@@ -93,7 +93,7 @@ Once the file is opened correctly, we can use the file descriptor returned by <c
 </tr>
 </table>
 
-<h4 id="configure">2 - Configure the pin function</h4>
+<h4 id="configure">Configure the pin function</h4>
 Now that we can access the GPIO registers, we need to configure the function of the pin, hence we need to modify the GPFSEL registers, which can be found at the beginning of the GPIO memory.
 <br>
 The part of the program that is in charge of configuring the pin functions is implemented in the assembly files gpioPinFSelectxx.s. This file basically consist of a single routine, which takes as input the address of the GPIO in mapped memory, the pin number and the desired function, and updates the right register accordingly. This routine will be called outside this file, hence it is made global through the global directive.
@@ -192,8 +192,8 @@ First of all, you have to find the address of GPLEV0-GPLEV1 registers, the regis
 
 <table>
 <tr>
-<th><a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/LabButtonCounter/32bit/gpioPinRead32.s">32 bit</a></th>
-<th><a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/LabButtonCounter/64bit/gpioPinRead64.s">64 bit</a></th>
+<th>32 bit</th>
+<th>64 bit</th>
 </tr>
 <tr>
 <td><code> add     r4, r0, GPLEV0    @ pointer to GPLEV regs.</code></td>
@@ -205,8 +205,8 @@ Then you have to find in which GPLEV registers (GPLEV0 or GPLEV1) there is the f
 The number of the GPLEV register can be found dividing the number of the pin by 32 (in every register there are 32 bit, each one dedicated to a single pin). The relative pin position within the register is given by the remainder of this division. In this part of the code, there are not many differences between the implementations in the two different architectures, the only thing to point out is that in AArch64 we use Wn registers, which allow accessing only the lower 32 bits of Xn registers (NB: when using Wn registers, the higher bits of the double word are not preserved).
 <table>
 <tr>
-<th><a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/LabButtonCounter/32bit/gpioPinRead32.s">32 bit</a></th>
-<th><a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/LabButtonCounter/64bit/gpioPinRead64.s">64 bit</a></th>
+<th>32 bit</th>
+<th>64 bit</th>
 </tr>
 <tr>
 <td><pre><code> 
@@ -258,59 +258,6 @@ lsr x17, w17, w16 // move the pin of interest in
                   // the lowest bit of the register
 and w17, w17, #0x1// keep only the bit of interest
 mov w0, w17       // return if the pin is high/low
-</code></pre></td>
-</tr>
-</table>
-
-The function gpioPinRead is called from the main function in both implementations.
-In the main there are two loops:
-<ul>
-<li>an outer loop (countLoop) that  each time the button is pushed prints on screen the value od the counter and decrements it</li>
-<li>an inner loop (readAgain) that keeps reading the state of the button and ends only when an HIGH level is detected</li>
-</ul>
-The implementations in the two architectures are pretty much the same.
-<table>
-<tr>
-<th><a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/LabButtonCounter/32bit/button32.ss">32 bit</a></th>
-<th><a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/LabButtonCounter/64bit/button64.s">64 bit</a></th>
-</tr>
-<tr>
-<td><pre><code> 
-countLoop:
-readAgain:
-  ldr     r0, =100000	@ wait 100 ms
-  bl	usleep 
-  mov 	r0, r5		@ GPIO programming memory
-  mov 	r1, PIN_BTN	@ pin to read
-  bl 	gpioPinRead
-  cmp	r0, #1		@ r0=1 if the button is pressed
-  bne	readAgain
-@ Print the value of the counter		
-  mov	r1, r6
-  sub	r1, r1, #1
-  ldr	r0, messageAddr
-  bl	printf	 
-  subs    r6, r6, 1      @ decrement counter
-  bgt     countLoop      @ loop until 0
-</code></pre>
-<td><pre><code> 
-countLoop:
-readAgain:
-  ldr	x0, =100000	// wait 0.1 s
-  bl 	usleep
-  mov 	x0, x20		// programming memory
-  mov 	x1, #PIN_BTN 	// pin to read
-  bl 	gpioPinRead
-  cmp	x0, #1		// x0=1 if the button is pressed
-  bne	readAgain
-// Print the value of the counter
-  ldr 	x0, messageAddr
-  mov	x1, x21
-  sub	x1, x1, #1
-  bl 	printf		
-  subs    x21, x21, #1  // decrement counter
-  bgt     countLoop   	// loop until 0
-        
 </code></pre></td>
 </tr>
 </table>
