@@ -240,8 +240,8 @@ It is important to notice that in AArch64 the load is performed with the instruc
 
 <table>
 <tr>
-<th><a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/LabButtonCounter/32bit/gpioPinRead32.s">32 bit</a></th>
-<th><a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/LabButtonCounter/64bit/gpioPinRead64.s">64 bit</a></th>
+<th>32 bit</th>
+<th>64 bit</th>
 </tr>
 <tr>
 <td><pre><code> 
@@ -258,6 +258,57 @@ lsr x17, w17, w16 // move the pin of interest in
                   // the lowest bit of the register
 and w17, w17, #0x1// keep only the bit of interest
 mov w0, w17       // return if the pin is high/low
+</code></pre></td>
+</tr>
+</table>
+
+The function gpioPinRead is called from the main function in both implementations.
+In the main there are two loops:
+<ul>
+<li>an outer loop (countLoop) that each time the button is pushed prints on screen the value od the counter and decrements it</li>
+<li>an inner loop (readAgain) that keeps reading the state of the button and ends only when a rising edge is detected</li>
+</ul>
+The implementations in the two architectures are pretty much the same.
+<table>
+<tr>
+<th><a href="https://github.com/elisa2995/ARM32-64isa/blob/master/32bit/GPIO/02_Button/button32.s">32 bit</a></th>
+<th><a href="https://github.com/elisa2995/ARM32-64isa/blob/master/64bit/GPIO/02_Button/button64.s">64 bit</a></th>
+</tr>
+<tr>
+<td><pre><code> 
+readAgain:
+ldr r0, =1	@ MODIFY THIS VALUE TO SEE THE EFFECT THE BOUNCE
+bl usleep
+	
+mov r7, r8	@ save old level of the pin in r7
+
+mov r0, r5	@ GPIO programming memory
+mov r1, PIN_BTN	@ pin to read
+bl gpioPinRead	
+
+@ If a rising edge is detected, the counter is decremented
+@ Rising edge(transition from 0 to 1): _|¯
+mov r8, r0      @ r8=new level of the pin
+cmp r8, #1	@ r8=1 if the button has been pressed		
+cmpeq r7, #0				
+bne readAgain	@ if not rising edge
+</code></pre>
+<td><pre><code> 
+readAgain:
+ldr x0, =1	  // MODIFY THIS VALUE TO SEE THE EFFECT THE BOUNCE
+bl usleep
+mov x22, x23	 // save old level of the pin in x22
+mov x0, x20	 // programming memory
+mov x1, #PIN_BTN // pin to read
+bl gpioPinRead
+	
+//If we detect a rising edge, we decrement the counter
+// Rising edge(transition from 0 to 1): _|¯
+mov x23, x0	// x23=new level of the pin
+cmp x23, #1	// x23=1 if the button has been pressed	
+bne readAgain
+cmp x22, #0				
+bne readAgain	// if not rising edge
 </code></pre></td>
 </tr>
 </table>
