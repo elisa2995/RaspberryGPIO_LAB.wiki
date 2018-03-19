@@ -312,3 +312,8 @@ bne readAgain	// if not rising edge
 </code></pre></td>
 </tr>
 </table>
+
+<h3>Button Bouncing</h3>
+If you try to press the button on the side, you will see that sometimes the value of the counter decrements 2 times instead of 1. The reason of this behavior is button bouncing: when you press the button, it can happen that the mechanical part vibrates and that the contact is not immediately stable. To better observe this phenomenon you can use the oscilloscope.
+
+
