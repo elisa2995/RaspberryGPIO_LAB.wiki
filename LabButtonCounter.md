@@ -1,4 +1,4 @@
-The goal of this program is decrementing a counter each time a button is pressed. The source code can be found <a href="https://github.com/elisa2995/RaspberryGPIO_LAB/tree/master/LabButtonCounter">here</a> 
+The goal of this program is decrementing a counter each time a button is pressed. The source code can be found <a href="https://github.com/elisa2995/RaspberryGPIO_LAB/tree/master/LabButtonCounter">here</a>.
 <h3>Setup</h3>
 <table>
 <tr>
@@ -13,12 +13,179 @@ The goal of this program is decrementing a counter each time a button is pressed
 The program consists of 3 source files, each of them implementing a different functionality. 
 In this program we need to :
 <ol>
-<li>Map the GPIO memory to a main memory location so that we can access it (see <a href="https://github.com/elisa2995/ARM32-64isa/wiki/GPIO-01_BlinkLED#mapping">blinkLED - Mapping the GPIO memory to a main memory location</a> explanation)</li>
-<li>Configure the pin function to input (see <a href="https://github.com/elisa2995/ARM32-64isa/wiki/GPIO-01_BlinkLED#configure">blinkLED - Configure the pin function</a> explanation)</li>
-<li>Read the state of the button and decrement consequently a counter</li>
+<li><a href="https://github.com/elisa2995/RaspberryGPIO_LAB/wiki/LabButtonCounter#mapping">Map the GPIO memory to a main memory location so that we can access it</a> </li>
+<li><a hfre="https://github.com/elisa2995/RaspberryGPIO_LAB/wiki/LabButtonCounter#configure">Configure the pin function to input </a></li>
+<li><a href="https://github.com/elisa2995/RaspberryGPIO_LAB/wiki/LabButtonCounter#readState">Read the state of the button and decrement consequently a counter</a></li>
 </ol>
 
-<h3 id="readState"> Read the state of a pin </h3>
+<h4 id="mapping">1 - Mapping the GPIO memory to a main memory location</h4>
+
+As explained in the introduction, we first need to open the device file, which in case we're working with Raspbian (32bits) is <code>dev/gpiomem</code>, while in Gentoo (64bits) is <code>dev/mem</code>. 
+Calling the open function is straightforward: since it needs 2 parameters, we need to load them in the first two registers (r0,r1 - x0,x1) as established by the Procedure Call Standard. Then we just branch and link to the function, which will return in register r0(/x0) the file descriptor.
+
+<table>
+<tr>
+<th>32bit></th>
+<th>64bit</th>
+</tr>
+<tr>
+<td><code>
+<pre>
+ ldr     r0, deviceAddr  @ address of /dev/gpiomem
+ ldr     r1, openMode    @ flags for accessing device
+ bl      open
+</pre>
+</code></td>
+<td>
+<code>
+<pre>
+ldr     x0, deviceAddr  // address of /dev/mem	 
+ldr     x1, openMode    // flags for accessing device
+bl      open
+</pre>
+</code>
+</td>
+</tr>
+</table>
+
+The instructions following the reported ones, check whether the file was opened correctly or not (open returns a -1 if an error occurred) and eventually print an error message on the screen and exit the program.
+
+<br><br>
+Once the file is opened correctly, we can use the file descriptor returned by <code>open</code> to map the memory to a main memory location. As we have already seen in the intro, the <code>mmap</code> function requires 6 arguments, but the calling procedure for AARCH32 reserves only 4 register to pass parameters. This means that the function will look for the last two parameters at the top 2 positions of the stack. Therefore when working with the 32bit OS we will need to push these two parameters into the stack and pop them once the function is called, while with 64 bits we can use x0,...,x5 without problems:
+
+<table>
+<tr>
+<th>32bit</th>
+<th>64bit</th>
+</tr>
+<tr>
+<td><code><pre>
+    mov     r4, r0          @ use r4 for file descriptor
+    ldr	    r5, gpio	    @ address of the GPIO
+    <b>push    {r4, r5}</b>
+    mov     r0, #NO_PREF    @ let kernel pick memory
+    mov     r1, #PAGE_SIZE  @ get 1 page of memory
+    mov     r2, #PROT_RDWR  @ read/write this memory
+    mov     r3, #MAP_SHARED @ share with other processes
+    bl      mmap
+    <b>pop     {r4, r5}</b>
+    cmp     r0, -1          @ check for error
+    bne     mmapOK          @ no error, continue
+    ldr     r0, memErrAddr  @ error, tell user
+    bl      printf
+    b       closeDev        @ and close /dev/gpiomem
+</pre></code></td>
+<td><code><pre>
+    mov     x19, x0         // use x19 for file descriptor
+    mov     x0, #NO_PREF    // let kernel pick memory
+    mov     x1, #PAGE_SIZE  // get 1 page of memory	
+    mov     x2, #PROT_RDWR  // read/write this memory
+    mov     x3, #MAP_SHARED // share with other processes	
+    <b>mov     x4, x19	    // <b>/dev/mem</b> file descriptor</b>
+    <b>ldr     x5, gpio        // address of GPIO</b>
+    bl      mmap	
+    cmp     x0, -1          // check for error
+    bne     mmapOK          // no error, continue
+    ldr     x0, memErrAddr  // error, tell user
+    bl      printf
+    b       closeDev        // and close /dev/mem
+</pre></code></td>
+</tr>
+</table>
+
+<h4 id="configure">2 - Configure the pin function</h4>
+Now that we can access the GPIO registers, we need to configure the function of the pin, hence we need to modify the GPFSEL registers, which can be found at the beginning of the GPIO memory.
+<br>
+The part of the program that is in charge of configuring the pin functions is implemented in the assembly files gpioPinFSelectxx.s. This file basically consist of a single routine, which takes as input the address of the GPIO in mapped memory, the pin number and the desired function, and updates the right register accordingly. This routine will be called outside this file, hence it is made global through the global directive.
+<br> Each GPFsel register configures up to 10 pins, and reserver 3 bits for each pin (hence bit 30-31 are not used). As reported in the BCM2835 documentation at page 92, the function codes are:
+<ul>
+<li>000 = input</li>
+<li>001 = output</li>
+<li>100 = alternate function 0</li>
+<li>101 = alternate function 1</li>
+<li>110 = alternate function 2</li>
+<li>111 = alternate function 3</li>
+<li>011 = alternate function 4</li>
+<li>010 = alternate function 5</li>
+</ul>
+For the aim of this program we need to configure pin 17 as an input, therefore the third parameter passed to the function is 0. 
+
+<br>The first thing to do now, is to find out the address of the register we're going to modify, which will be the sum a base and an offset. The base is the address of the GPIO in mapped memory and the offset is calculated as follows:
+<br><code>offset = (pinNumber/pins_per_regs)*4 (bytes for each register)</code> <br>
+(which in our case is (17/10)\*4 = 1\*4=4, you can see in the <a href="#pin17fsel">image</a> that this is the correct offset that we need to access GPFSEL1). At this point, we can load the register of interest, in order to modify its value and store it back. 
+
+<br>Next we have to find out which bits we have to modify, the "internal offset" in the register. To do so we calculate the remainder of the previous division 
+<br><code>remainder = pinNumber - pinNumber\*offset</code><br>
+ and multiply it by 3, because each pin is configured by 3 bits (in our case remainder = 17-1*10=7 hence the internal offset will be 21, as you can see from the figure below). The internal offset indicates the number of shifts that we have to perform to place the function number in the right position.
+
+<br>The following images will make it all clearer:
+<a id="pin17fsel" href="https://github.com/elisa2995/ARM32-64isa/blob/master/media/pin17FSEL.png"><img src="https://github.com/elisa2995/ARM32-64isa/blob/master/media/pin17FSEL.png"></a>
+At this point we can clear the 3 bits of intereset (<code>bic</code>) and then insert the new function with an <code>orr</code> instruction. Once we've done this, we're ready to store the value back into the memory.
+Here's the code to perform these operations:
+<table>
+<tr>
+<th>32bits
+</th>
+<th>
+64bits
+</th>
+</tr>
+<tr>
+<td><code><pre>
+@Compute address of GPFSEL register and pin field        
+  mov   r3, #10         @ divisor
+  udiv  r0, r5, r3      @ GPFSEL number
+
+  mul   r1, r0, r3      @ compute remainder
+  sub   r1, r5, r1      @     for GPFSEL pin  
+        
+@ Set up the GPIO pin function register in programming memory
+  lsl   r0, r0, #W_SHIFT@ 4 bytes in a register, r0 = offset	 
+  add   r0, r4, r0      @ GPFSELn address, r0 = base + offset
+  ldr   r2, [r0]        @ get entire register
+        
+  mov   r3, r1          @ need to multiply pin
+  add   r1, r1, r3, lsl 1 @    position by 3
+  mov   r3, PIN_FIELD   @ gpio pin field (0b111)
+  lsl   r3, r3, r1      @ shift to pin position
+  bic   r2, r2, r3      @ clears the 3 bits related
+                        @   to the pin of interest
+
+  lsl   r6, r6, r1      @ shift function code to pin position	 
+  orr   r2, r2, r6      @ enter function code		
+  str   r2, [r0]        @ update register
+</pre></code></td>
+<td><code><pre>
+// Compute address of GPFSEL register and pin field        
+  mov   w18, #PINS_IN_REG  // divisor
+  udiv  w15, w20, w18      // GPFSEL number
+      
+  mul   w16, w15, w18      // compute remainder
+  sub   w16, w20, w16      //     for GPFSEL pin	  
+
+// Set up the GPIO pin function register in programming memory
+  lsl   w15, w15, #W_SHIFT// 4 bytes in a register , x15=offset 
+  add   x15, x19, x15     // GPFSELn address , x15=base+offset
+  <a href="#loadSingle"><b>ldrsw x17, [x15]	  // get entire 32 bit register</b></a>
+        
+  mov   w18, w16          // need to multiply pin
+  add   w16, w16, w18, lsl #1//    position by 3
+  mov   w18, PIN_FIELD   // gpio pin field (0b111)
+
+  lsl   w18, w18, w16    // shift to pin position
+  bic   w17, w17, w18    // clears the 3 bits related to the pin of interest 
+
+  lsl   w21, w21, w16    // shift function code to pin position
+  orr   w17, w17, w21    // enter function code
+  str   w17, [x15]	 // update register
+</pre></code></td>
+</tr>
+</table>
+<h5 id="loadSingle">NB:</h5> We need to load a 32 bit register and using the simple <code>ldr</code> in AArch64 would be a mistake. In fact in this architecture you cannot perform a misaligned memory access, as the one in our case (an address ending with -04 cannot be directly accessed in a 64bits architecture). Trying to do this will probably result in a segmentation fault. The instruction ldrsw (load single word) makes all the work for you. </div><br>
+Now that we have selected the function of the pin, we're ready to modify the pin level.
+<br>
+
+<h4 id="readState"> Read the state of a pin </h4>
 The implementation of the read function is made in gpioPinRead.s files (<a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/LabButtonCounter/32bit/gpioPinRead32.s">32bit</a>, <a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/LabButtonCounter/64bit/gpioPinRead64.s">64bit</a>).
 This function needs as input the address of the GPIO in mapped memory and the number of the pin of which you want to read the state.<br>
 First of all, you have to find the address of GPLEV0-GPLEV1 registers, the registers in which the states of the pins are saved (see <a href="https://github.com/elisa2995/RaspberryGPIO_LAB/wiki/GPIO">GPIO introduction</a>). To do so you simply have to add the offset of GPLEV (you can find it in Broadcom documentation) to the GPIO address in mapped memory.
