@@ -42,7 +42,7 @@ Calling the open function is straightforward: since it needs 2 parameters, we ne
 <table>
 <tr>
 <th>32bit></th>
-<th>64bit</th>
+<!--<th>64bit</th>-->
 </tr>
 <tr>
 <td><code>
@@ -52,7 +52,7 @@ Calling the open function is straightforward: since it needs 2 parameters, we ne
  bl      open
 </pre>
 </code></td>
-<td>
+<!--<td>
 <code>
 <pre>
 ldr     x0, deviceAddr  // address of /dev/mem	 
@@ -60,7 +60,7 @@ ldr     x1, openMode    // flags for accessing device
 bl      open
 </pre>
 </code>
-</td>
+</td>-->
 </tr>
 </table>
 
@@ -72,7 +72,7 @@ Once the file is opened correctly, we can use the file descriptor returned by <c
 <table>
 <tr>
 <th>32bit</th>
-<th>64bit</th>
+<!--<th>64bit</th>-->
 </tr>
 <tr>
 <td><code><pre>
@@ -91,7 +91,7 @@ Once the file is opened correctly, we can use the file descriptor returned by <c
     bl      printf
     b       closeDev        @ and close /dev/gpiomem
 </pre></code></td>
-<td><code><pre>
+<!--<td><code><pre>
     mov     x19, x0         // use x19 for file descriptor
     mov     x0, #NO_PREF    // let kernel pick memory
     mov     x1, #PAGE_SIZE  // get 1 page of memory	
@@ -105,7 +105,7 @@ Once the file is opened correctly, we can use the file descriptor returned by <c
     ldr     x0, memErrAddr  // error, tell user
     bl      printf
     b       closeDev        // and close /dev/mem
-</pre></code></td>
+</pre></code></td>-->
 </tr>
 </table>
 
@@ -140,11 +140,8 @@ At this point we can clear the 3 bits of intereset (<code>bic</code>) and then i
 Here's the code to perform these operations:
 <table>
 <tr>
-<th>32bits
-</th>
-<th>
-64bits
-</th>
+<th>32bits</th>
+<!--<th>64bits</th>-->
 </tr>
 <tr>
 <td><code><pre>
@@ -171,7 +168,7 @@ Here's the code to perform these operations:
   orr   r2, r2, r6      @ enter function code		
   str   r2, [r0]        @ update register
 </pre></code></td>
-<td><code><pre>
+<!--<td><code><pre>
 // Compute address of GPFSEL register and pin field        
   mov   w18, #PINS_IN_REG  // divisor
   udiv  w15, w20, w18      // GPFSEL number
@@ -194,7 +191,7 @@ Here's the code to perform these operations:
   lsl   w21, w21, w16    // shift function code to pin position
   orr   w17, w17, w21    // enter function code
   str   w17, [x15]	 // update register
-</pre></code></td>
+</pre></code></td>-->
 </tr>
 </table>
 <h5 id="loadSingle">NB:</h5> We need to load a 32 bit register and using the simple <code>ldr</code> in AArch64 would be a mistake. In fact in this architecture you cannot perform a misaligned memory access, as the one in our case (an address ending with -04 cannot be directly accessed in a 64bits architecture). Trying to do this will probably result in a segmentation fault. The instruction ldrsw (load single word) makes all the work for you. </div><br>
@@ -209,11 +206,11 @@ First of all, you have to find the address of GPLEV0-GPLEV1 registers, the regis
 <table>
 <tr>
 <th>32 bit</th>
-<th>64 bit</th>
+<!--<th>64 bit</th>-->
 </tr>
 <tr>
 <td><code> add     r4, r0, GPLEV0    @ pointer to GPLEV regs.</code></td>
-<td><code> add     x19, x0, GPLEV0  // pointer to GPSET regs.</code></td>
+<!--<td><code> add     x19, x0, GPLEV0  // pointer to GPSET regs.</code></td>-->
 </tr>
 </table>
 
@@ -222,7 +219,7 @@ The number of the GPLEV register can be found dividing the number of the pin by 
 <table>
 <tr>
 <th>32 bit</th>
-<th>64 bit</th>
+<!--<th>64 bit</th>-->
 </tr>
 <tr>
 <td><pre><code> 
@@ -235,7 +232,7 @@ lsl r0, r0, #W_SHIFT@ 4 bytes in a register,
 add r0, r0, r4      @ address of GPLEVn, 
                     @ r0 = base + offset</code></pre></td>
 
-<td><pre><code> 
+<!--<td><pre><code> 
 lsr w15, w20, #DIV_32 // pinNumber/32 = GPLEV number
 lsl w16, w15, #DIV_32 // w16= GPLEV number * 32  
                       // to compute the remainder
@@ -243,7 +240,8 @@ sub w16, w20, w16     // for relative pin position
 lsl w15, w15, #W_SHIFT// 4 bytes in a register, 
                       // w15=offset			
 add x15, x15, x19     // address of GPSETn, 
-                      // w15=base+offset</code></pre></td>
+                      // w15=base+offset
+</code></pre></td>-->
 </tr>
 </table>
 
@@ -257,7 +255,7 @@ It is important to notice that in AArch64 the load is performed with the instruc
 <table>
 <tr>
 <th>32 bit</th>
-<th>64 bit</th>
+<!--<th>64 bit</th>-->
 </tr>
 <tr>
 <td><pre><code> 
@@ -268,13 +266,13 @@ and r2, r2, #0x1@ keep only the bit of interest
 mov r0, r2      @ return if the pin is high/low
 </code></pre>
 
-<td><pre><code> 
+<!--<td><pre><code> 
 ldrsw x17, [x15]  // get entire 32 bit register
 lsr x17, w17, w16 // move the pin of interest in 
                   // the lowest bit of the register
 and w17, w17, #0x1// keep only the bit of interest
 mov w0, w17       // return if the pin is high/low
-</code></pre></td>
+</code></pre></td>-->
 </tr>
 </table>
 
@@ -287,8 +285,8 @@ In the main there are two loops:
 The implementations in the two architectures are pretty much the same.
 <table>
 <tr>
-<th><a href="https://github.com/elisa2995/ARM32-64isa/blob/master/32bit/GPIO/02_Button/button32.s">32 bit</a></th>
-<th><a href="https://github.com/elisa2995/ARM32-64isa/blob/master/64bit/GPIO/02_Button/button64.s">64 bit</a></th>
+<th>32 bit</th>
+<!--<th>64 bit</th>-->
 </tr>
 <tr>
 <td><pre><code> 
@@ -309,7 +307,7 @@ cmp r8, #1	@ r8=1 if the button has been pressed
 cmpeq r7, #0				
 bne readAgain	@ if not rising edge
 </code></pre>
-<td><pre><code> 
+<!--<td><pre><code> 
 readAgain:
 ldr x0, =1	  // MODIFY THIS VALUE TO SEE THE EFFECT THE BOUNCE
 bl usleep
@@ -325,7 +323,7 @@ cmp x23, #1	// x23=1 if the button has been pressed
 bne readAgain
 cmp x22, #0				
 bne readAgain	// if not rising edge
-</code></pre></td>
+</code></pre></td>-->
 </tr>
 </table>
 <hr>
