@@ -1,5 +1,14 @@
-The goal of this program is decrementing a counter each time a button is pressed. The source code can be found <a href="https://github.com/elisa2995/RaspberryGPIO_LAB/tree/master/LabButtonCounter">here</a>.
+In this part of the laboratory you will see a program implemented using ARM at 32bit, which decrements a counter each time a button is pressed. The value of the counter is printed on the standard output. With this program it will be possible to see the side effect of button bouncing.
+The source code can be found <a href="https://github.com/elisa2995/RaspberryGPIO_LAB/tree/master/LabButtonCounter">here</a>.
 <h3>Setup</h3>
+For the circuit setup you will need:
+<ul>
+<li>4 male-male wires</li>
+<li>A button</li>
+<li>A 220 Ohm resistor</li>
+</ul>
+Following the instruction that you can find in the video, build the circuit displayed in the figure and connect it to the board. 
+
 <table>
 <tr>
 <td width="50%">The following images show how you have to connect the button to the board to let the program work. You have to connect three wires. The first goes from one leg of the button through a resistor (here 220 Ohm) to ground. The second goes from the corresponding leg of the button to Vcc (3,3 V). The third connects the first leg of the button to pin17 which reads the state of the button. When the button is open (unpressed) there is no connection between the two legs of the button, so the pin is connected to ground (through the resistor) and we read a LOW.
@@ -10,6 +19,13 @@ The goal of this program is decrementing a counter each time a button is pressed
 </table>
 <hr>
 <h3>How the program works</h3>
+An overview:<br>
+The initialization part does what is needed to access the memory, and configures the pin functions (pin 17 is an INPUT). 
+Then the program works as follows:
+<ul><li>The level of the pin is constantly monitored in a loop.</li>
+<li> The action of the program starts as soon as the rising edge is detected (i.e. the level of the pin goes from 0 to 1): at this point, the counter is decremented and its value is written on standard output.</li>
+<li>When the value of the counter reaches 0, the program ends.</li></ul>
+
 The program consists of 3 source files, each of them implementing a different functionality. 
 In this program we need to :
 <ol>
