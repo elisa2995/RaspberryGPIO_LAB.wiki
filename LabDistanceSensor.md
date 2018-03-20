@@ -139,7 +139,7 @@ sub 	x0, x1, x0
 </code></pre></td>-->
 </tr>
 </table>
-</li>
+</li></ul>
 
 <h4>Where is the object?</h4>
 The Ultrasonic Sensor sends out a high-frequency sound pulse. As the wave hits an object it is reflected back. 
