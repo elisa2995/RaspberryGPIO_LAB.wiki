@@ -41,7 +41,7 @@ Calling the open function is straightforward: since it needs 2 parameters, we ne
 
 <table>
 <tr>
-<th>32bit></th>
+<th>32bit</th>
 <!--<th>64bit</th>-->
 </tr>
 <tr>
