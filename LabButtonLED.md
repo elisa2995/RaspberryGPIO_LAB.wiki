@@ -1,4 +1,4 @@
-In this part of the laboratory you will see a program implemented using ARM at 32bit, which decrements a counter each time a button is pressed. The value of the counter is printed on the standard output. With this program it will be possible to see the side effect of button bouncing.
+In this part of the laboratory you will see a program implemented using ARM at 32bit, which switch on a LED each time a button is pressed and switch it off each time it is unpressed. With this program it will be possible to see the side effect of button bouncing.
 The source code can be found <a href="https://github.com/elisa2995/RaspberryGPIO_LAB/tree/master/LabButtonLED">here</a>.
 <h3>Setup</h3>
 For the circuit setup you will need:
