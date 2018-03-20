@@ -188,7 +188,7 @@ Now that we have selected the function of the pin, we're ready to modify the pin
 <h4 id="readState"> Read the state of a pin </h4>
 The implementation of the read function is made in gpioPinRead.s files (<a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/LabButtonCounter/32bit/gpioPinRead32.s">32bit</a>, <a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/LabButtonCounter/64bit/gpioPinRead64.s">64bit</a>).
 This function needs as input the address of the GPIO in mapped memory and the number of the pin of which you want to read the state.<br>
-First of all, you have to find the address of GPLEV0-GPLEV1 registers, the registers in which the states of the pins are saved (see <a href="https://github.com/elisa2995/RaspberryGPIO_LAB/wiki/GPIO">GPIO introduction</a>). To do so you simply have to add the offset of GPLEV (you can find it in Broadcom documentation) to the GPIO address in mapped memory.
+First of all, you have to find the address of GPLEV0-GPLEV1 registers, the registers in which the states of the pins are saved (see <a href="https://github.com/elisa2995/RaspberryGPIO_LAB/wiki/GPIO#pinSetting">GPIO introduction</a>). To do so you simply have to add the offset of GPLEV (you can find it in Broadcom documentation) to the GPIO address in mapped memory.
 
 <table>
 <tr>
