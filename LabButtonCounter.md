@@ -18,7 +18,7 @@ In this program we need to :
 <li><a href="https://github.com/elisa2995/RaspberryGPIO_LAB/wiki/LabButtonCounter#readState">Read the state of the button and decrement consequently a counter</a></li>
 </ol>
 
-<h4 id="mapping">Mapping the GPIO memory to a main memory location</h4>
+<h4 id="mapping">1 - Mapping the GPIO memory to a main memory location</h4>
 
 As explained in the introduction, we first need to open the device file, which in case we're working with Raspbian (32bits) is <code>dev/gpiomem</code>, while in Gentoo (64bits) is <code>dev/mem</code>. 
 Calling the open function is straightforward: since it needs 2 parameters, we need to load them in the first two registers (r0,r1 - x0,x1) as established by the Procedure Call Standard. Then we just branch and link to the function, which will return in register r0(/x0) the file descriptor.
@@ -93,7 +93,7 @@ Once the file is opened correctly, we can use the file descriptor returned by <c
 </tr>
 </table>
 
-<h4 id="configure">Configure the pin function</h4>
+<h4 id="configure">2 - Configure the pin function</h4>
 Now that we can access the GPIO registers, we need to configure the function of the pin, hence we need to modify the GPFSEL registers, which can be found at the beginning of the GPIO memory.
 <br>
 The part of the program that is in charge of configuring the pin functions is implemented in the assembly files gpioPinFSelectxx.s. This file basically consist of a single routine, which takes as input the address of the GPIO in mapped memory, the pin number and the desired function, and updates the right register accordingly. This routine will be called outside this file, hence it is made global through the global directive.
@@ -185,7 +185,7 @@ Here's the code to perform these operations:
 Now that we have selected the function of the pin, we're ready to modify the pin level.
 <br>
 
-<h4 id="readState"> Read the state of a pin </h4>
+<h4 id="readState"> 3 - Read the state of a pin </h4>
 The implementation of the read function is made in gpioPinRead.s files (<a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/LabButtonCounter/32bit/gpioPinRead32.s">32bit</a>, <a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/LabButtonCounter/64bit/gpioPinRead64.s">64bit</a>).
 This function needs as input the address of the GPIO in mapped memory and the number of the pin of which you want to read the state.<br>
 First of all, you have to find the address of GPLEV0-GPLEV1 registers, the registers in which the states of the pins are saved (see <a href="https://github.com/elisa2995/RaspberryGPIO_LAB/wiki/GPIO#pinSetting">GPIO introduction</a>). To do so you simply have to add the offset of GPLEV (you can find it in Broadcom documentation) to the GPIO address in mapped memory.
@@ -312,7 +312,7 @@ bne readAgain	// if not rising edge
 </code></pre></td>
 </tr>
 </table>
-
+<hr>
 <h3>Button Bouncing</h3>
 If you try to press the button on the side, you will see that sometimes the value of the counter decrements 2 times instead of 1. The reason of this behavior is button bouncing: when you press the button, it can happen that the mechanical part vibrates and that the contact is not immediately stable. To better observe this phenomenon you can use the oscilloscope.
 <center>
