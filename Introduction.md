@@ -15,7 +15,7 @@ When the boot is completed, you should verify to have on your OS a working versi
 To work with the Raspberry Pi you can simply attach it to a monitor, a mouse and a keyboard but you can also work with it remotely from your laptop.
 
 <h3> Working remotely with the Raspberry Pi</h3>
-To work remotely with our board, we had to link it with an ethernet cable to a modem; in this way, we were able to access it exploiting the network protocol SSH.
-If you use Linux you can use this protocol directly from the command line (ssh username@remoteIP), while if you are on Windows you can download <a href="https://www.putty.org/">PuTTY</a>, an SSH and telnet client. The default username and password can be found in the documentation of the OS running on the board (Rasbian: username=pi pwd=raspberry; Gentoo: username=demouser pwd=raspberrypi64).
+You can also work remotely with your board, in this case you can link it with an ethernet cable to a modem; in this way you are able to access it exploiting the network protocol SSH.
+If you use Linux you can use this protocol directly from the command line (ssh username@remoteIP), while if you are on Windows you can download <a href="https://www.putty.org/">PuTTY</a>, an SSH and telnet client. The default username and password can be found in the documentation of the OS running on the board (Raspbian: username=pi pwd=raspberry; Gentoo: username=demouser pwd=raspberrypi64).
 <br>Moreover, you have to verify that SSH is enabled on your Raspberry Pi (for example it's disabled by default on Rasbian). You also have to find the IP address of the device and to do so we used an android app, <a href="https://play.google.com/store/apps/details?id=com.overlook.android.fing">fing</a>. 
-Since we decided to work remotely we exploited the SSH file transfer protocol to transfer files from our laptops to the board, using a sftp client (<a href="https://filezilla-project.org/download.php">FileZilla</a>).
+If you decide to work remotely, you can exploit the Secure File Transfer Protocol to transfer files from your laptop to the board, using a sftp client such as (<a href="https://filezilla-project.org/download.php">FileZilla</a>).
