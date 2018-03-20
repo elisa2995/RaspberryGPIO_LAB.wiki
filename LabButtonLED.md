@@ -376,3 +376,15 @@ If you try to press the button on the side, you will see that sometimes the valu
 <center>
 <a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/oscilloscope.png"><img src="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/oscilloscope.png"></img></a>
 </center>
+<hr>
+<h4>Implementing the program at 64 bit</h4>
+Now you can implement this same program at 64 bits. The implementation is straightforward, but take care of this issues:
+<ul>
+<li>Aarch64 has 31 register in user mode, which name is x0-x30. To access only the lower part of these register you can use w0-w30.</li>
+<li>Aarch64 reserves registers x0-x7 to pass parameters, while in Aarch32 we could only use r0-r3 and any further parameter was passed through the stack. (Useful in calling mmap).</li>
+<li>Access to GPIO register is assumed to be on 32 bit. Trying to access with a load a register which address ends with -04 may cause a segmentation fault (misaligned memory access), therefore consider using ldrsw, which loads a single 32 bit word.</li>
+<li>In 64 bit ISA there are not push and pop instructions, so to do these operations you have to directly store and load the values into the stack. You can take advantage of the instructions stp and ldp that allow you, respectively, to store and load 2 registers at a time (in this way it's easier to maintain the alignment of the stack, that has to be 16 bytes)</li>
+<li>In 64 bit ISA there is an instruction (ret) that directly branches to the address contained in lr. Use this instead of bx lr.</li>
+<li>In 64 bit isa the predicators can only be added to the branch instruction b while in 32 bit ISA it's possible to use them with generic instructions</li>
+<li>Gentoo provides the device dev/mem (instead of dev/gpiomem), through which is possible to access the whole memory, therefore the program has to be run as super user, since accessing the whole memory could be dangerous.</li>
+</ul>
