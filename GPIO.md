@@ -1,7 +1,7 @@
 The General Purpose Input-Output of the Raspberry Pi 3 model B is composed of 26 pins. <br>
 From the Raspberry Pi [documentation](https://www.raspberrypi.org/documentation/hardware/raspberrypi/gpio/README.md):
 GPIO pins can be configured as either general-purpose input, general-purpose output or as one of up to 6 special alternate settings, the functions of which are pin-dependent. <br>
-<img src="https://github.com/elisa2995/ARM32-64isa/blob/master/media/gpioPI3.png"></img><br>
+<img src="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/gpioPI3.png"></img><br>
 The chip integrated into the Raspberry Pi 3 is the BCM2835 Broadcom chip, you can find [here](https://www.raspberrypi.org/documentation/hardware/raspberrypi/bcm2835/BCM2835-ARM-Peripherals.pdf) (at page 89) the peripheral specification.
 
 <h3>Memory access</h3>
@@ -29,7 +29,7 @@ At the end of the program it is important to unmap the mapped memory and close t
 
 <h3 id="pinSetting">GPIO pin setting</h3>
 (Refers to Broadcom <a href="https://www.raspberrypi.org/app/uploads/2012/02/BCM2835-ARM-Peripherals.pdf">documentation</a>)<br>
-<img src="https://github.com/elisa2995/ARM32-64isa/blob/master/media/BCM_GPIOregs.jpg"></img><br>
+<img src="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/BCM_GPIOregs.jpg"></img><br>
 To use a GPIO pin you first have to assign to it a functionality (input/output/alternate function). 
 Functionalities of the pins are saved into the first GPIO registers, called GPFSEL0-GPFSEL5, in which 3 bits are dedicated to each pin. To assign a functionality, you have to enter the GPIO register in which the pin has its 3 bits and change them to the code of the functionality you want to have.
 After the configuration, if your GPIO pin is an output one, you can set its level, manipulating the GPIO registers GPSET0-GPSET1 and GPCLR0-GPCLR1. In these registers, one bit is dedicated to each pin: writing 1 you set the level of the pin to high(GPSETn) or low(GPCLRn) while writing 0 you don't do anything (in this way you prevent changing the level of a pin that you are not using).
