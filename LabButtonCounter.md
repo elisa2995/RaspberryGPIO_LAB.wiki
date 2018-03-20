@@ -13,8 +13,8 @@ Following the instruction that you can find in the video, build the circuit disp
 <tr>
 <td width="50%">The following images show how you have to connect the button to the board to let the program work. You have to connect three wires. The first goes from one leg of the button through a resistor (here 220 Ohm) to ground. The second goes from the corresponding leg of the button to Vcc (3,3 V). The third connects the first leg of the button to pin17 which reads the state of the button. When the button is open (unpressed) there is no connection between the two legs of the button, so the pin is connected to ground (through the resistor) and we read a LOW.
 <br> When the button is closed (pressed), it makes a connection between its two legs, connecting the pin to Vcc, so that we read a HIGH.</td>
-<td><a href="https://github.com/elisa2995/ARM32-64isa/blob/master/media/02_Button.png"><img src="https://github.com/elisa2995/ARM32-64isa/blob/master/media/02_Button.png"></a></td>
-<td width="15%"><a href="https://github.com/elisa2995/ARM32-64isa/blob/master/media/02_ButtonCircuit.png"><img src="https://github.com/elisa2995/ARM32-64isa/blob/master/media/02_ButtonCircuit.png"></a></td>
+<td><a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/02_Button.png"><img src="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/02_Button.png"></a></td>
+<td width="15%"><a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/02_ButtonCircuit.png"><img src="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/02_ButtonCircuit.png"></a></td>
 </tr>
 </table>
 <hr>
@@ -135,7 +135,7 @@ For the aim of this program we need to configure pin 17 as an input, therefore t
  and multiply it by 3, because each pin is configured by 3 bits (in our case remainder = 17-1*10=7 hence the internal offset will be 21, as you can see from the figure below). The internal offset indicates the number of shifts that we have to perform to place the function number in the right position.
 
 <br>The following images will make it all clearer:
-<a id="pin17fsel" href="https://github.com/elisa2995/ARM32-64isa/blob/master/media/pin17FSEL.png"><img src="https://github.com/elisa2995/ARM32-64isa/blob/master/media/pin17FSEL.png"></a>
+<a id="pin17fsel" href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/pin17FSEL.png"><img src="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/pin17FSEL.png"></a>
 At this point we can clear the 3 bits of intereset (<code>bic</code>) and then insert the new function with an <code>orr</code> instruction. Once we've done this, we're ready to store the value back into the memory.
 Here's the code to perform these operations:
 <table>
@@ -246,9 +246,9 @@ add x15, x15, x19     // address of GPSETn,
 </table>
 
 The only thing left to do is reading the state of the pin of interest. To do so we load the entire register of which we want to retrieve a single bit (suppose it is bit N), and for this purpose, we perform N shifts right on the register: in this way we put the bit of interest in the less significant bit of the word.
-<a href="https://github.com/elisa2995/ARM32-64isa/blob/master/media/PinRead01.png"><img src="https://github.com/elisa2995/ARM32-64isa/blob/master/media/PinRead01.png"></a>
+<a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/PinRead01.png"><img src="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/PinRead01.png"></a>
 At this point, we need to clear all the other bits in the registers: therefore we perform AND operation with the mask 0x1. In this way, we obtain the value we are looking for.
-<a href="https://github.com/elisa2995/ARM32-64isa/blob/master/media/PinRead02.png"><img src="https://github.com/elisa2995/ARM32-64isa/blob/master/media/PinRead02.png"></a>
+<a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/PinRead02.png"><img src="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/PinRead02.png"></a>
 
 It is important to notice that in AArch64 the load is performed with the instruction <code>ldrsw   x17, [x15]</code>. <br><code>ldrsw   Xn, [Xm]</code> is a very useful instruction that you can use when you need to retrieve only a word (32 bit) from the memory. In fact, it goes to the address specified by Xm, that can also not be a multiple of 8 bytes(normal <code>ldr</code> gives segmentation fault with this type of addresses) and retrieves only a word that is saved in the lowest part of Xn, so Wn.
 
