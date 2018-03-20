@@ -293,21 +293,21 @@ The implementations in the two architectures are pretty much the same.
 <tr>
 <td><pre><code> 
 readAgain:
-ldr r0, =1	@ MODIFY THIS VALUE TO SEE THE EFFECT THE BOUNCE
-bl usleep
+&#09;ldr r0, =1	@ MODIFY THIS VALUE TO SEE THE EFFECT THE BOUNCE
+&#09;bl usleep
 	
-mov r7, r8	@ save old level of the pin in r7
+&#09;mov r7, r8	@ save old level of the pin in r7
 
-mov r0, r5	@ GPIO programming memory
-mov r1, PIN_BTN	@ pin to read
-bl gpioPinRead	
+&#09;mov r0, r5	@ GPIO programming memory
+&#09;mov r1, PIN_BTN	@ pin to read
+&#09;bl gpioPinRead	
 
 @ If a rising edge is detected, the counter is decremented
 @ Rising edge(transition from 0 to 1): _|¯
-mov r8, r0      @ r8=new level of the pin
-cmp r8, #1	@ r8=1 if the button has been pressed		
-cmpeq r7, #0				
-bne readAgain	@ if not rising edge
+&#09;mov r8, r0      @ r8=new level of the pin
+&#09;cmp r8, #1	@ r8=1 if the button has been pressed		
+&#09;cmpeq r7, #0				
+&#09;bne readAgain	@ if not rising edge
 </code></pre>
 <!--<td><pre><code> 
 readAgain:
@@ -317,7 +317,6 @@ mov x22, x23	 // save old level of the pin in x22
 mov x0, x20	 // programming memory
 mov x1, #PIN_BTN // pin to read
 bl gpioPinRead
-	
 //If we detect a rising edge, we decrement the counter
 // Rising edge(transition from 0 to 1): _|¯
 mov x23, x0	// x23=new level of the pin
@@ -329,7 +328,54 @@ bne readAgain	// if not rising edge
 </tr>
 </table>
 <h4 id="setState">4 - Set the state of a pin</h4>
+To set the state of a pin you either have to:
+<ul>
+<li>Write a 1 in the proper bit of GPSETx register -> pin level becomes HIGH</li>
+<li>Write a 1 in the proper bit of GPCLEARx register -> pin level becomes LOW</li>
+</ul>
+This is similar to reading the value of the pin as explained in the previous paragraph, but instead of just loading and shifting the register, you also need to store it back with the value of the pin of interested modified. If you write a 0 to any of the two register, this will have no effect.
+The functionalities to modify the value of GPSET registers are implemented in gpioPinSet32.s, while the one to modify GPCLEAR registers are implemented in gpioPinClear32.s. The two codes are basically the same, the only thing that changes is the value of the offset of the two set of registers.
+<table>
+<tr>
+<th> 32 bit </th>
+<!--<th> 64 bit </th>-->
+</tr>
+<tr>
+<td><pre><code> 
+@ Compute address of GPSET register and pin field   
+lsr	r0, r5, #DIV_32		@ pinNumber/32 = GPSET number
+lsl	r1, r0, #DIV_32		@ r1 = GPSET number * 32 to compute the 
+sub     r1, r5, r1      	@ 	for relative pin 
+lsl     r0, r0, #W_SHIFT	@ 4 bytes in a 
+r0 = add     r0, r0, r4      	@ address of GPSETn	          
+                                @ r0 = base + offset
+              
+@ Set up the GPIO pin function register in programming memory
+ldr     r2, [r0]        	@ get entire register
+mov     r3, PIN         	@ one pin
+lsl     r3, r3, r1      	@ shift to pin position
+orr     r2, r2, r3      	@ set bit
+str     r2, [r0]        	@ update register
+</code></pre></td>
+<!--<td><pre><code>
+// Compute address of GPSET register and pin field  
+lsr	w15, w20, #DIV_32		// pinNumber/32 = GPSET number
+lsl	w16, w15, #DIV_32		// w16= GPSET number * 32  to compute the remainder
+sub     w16, w20, w16      		//     for relative pin position
+lsl     w15, w15, #W_SHIFT		// 8 bytes in a register, w15=offset
+add     x15, x15, x19      		// address of GPSETn, w15= base+offset
 
+ldrsw	x17, [x15]			// get entire 32 bit register
+
+mov     w18, PIN         		// one pin
+lsl     w18, w18, w16   		// shift to pin position
+orr     w17, w17, w18  		 	// clear bit
+str	w17, [x15]			// update register
+
+</code></pre></td>-->
+</tr>
+
+</table>
 <hr>
 <h3>Button Bouncing</h3>
 If you try to press the button on the side, you will see that sometimes the value of the counter decrements 2 times instead of 1. The reason of this behavior is button bouncing: when you press the button, it can happen that the mechanical part vibrates and that the contact is not immediately stable. To better observe this phenomenon you can use the oscilloscope.
