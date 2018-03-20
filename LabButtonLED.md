@@ -19,8 +19,7 @@ Notice that at the beginning the voltage of the LED pin is floating, so it's imp
 </table>
 <hr>
 <h3>How the program works</h3>
-An overview:<br>
-The code: the initialization part does what is needed to access the memory, and configures the pin functions (pin 17 is an INPUT, pin 26 as OUTPUT). For a deeper explanation go to 1.2. Then the program works as follows:
+The initialization part does what is needed to access the memory, and configures the pin functions (pin 17 is an INPUT, pin 26 as OUTPUT). For a deeper explanation go to 1.2. Then the program works as follows:
 <ul><li>The level of pin 17 is constantly monitored in a loop.</li>
 <li>When a rising edge on pin 17 is detected, PIN 26 is pulled down, and the LED switches on.</li>
 <li>When a falling edge on pin 17 is detected, PIN 26 is pulled up, and the LED switches off.</li>
