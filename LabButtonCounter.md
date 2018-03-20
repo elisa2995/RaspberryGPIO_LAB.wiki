@@ -36,7 +36,7 @@ In this program we need to :
 
 <h4 id="mapping">1 - Mapping the GPIO memory to a main memory location</h4>
 
-As explained in the introduction, we first need to open the device file, which in case we're working with Raspbian (32bits) is <code>dev/gpiomem</code>, while in Gentoo (64bits) is <code>dev/mem</code>. 
+As explained in the introduction, we first need to open the device file, which in case we're working with Raspbian (32bits) is <code>dev/gpiomem</code>. 
 Calling the open function is straightforward: since it needs 2 parameters, we need to load them in the first two registers (r0,r1 - x0,x1) as established by the Procedure Call Standard. Then we just branch and link to the function, which will return in register r0(/x0) the file descriptor.
 
 <table>
@@ -67,7 +67,7 @@ bl      open
 The instructions following the reported ones, check whether the file was opened correctly or not (open returns a -1 if an error occurred) and eventually print an error message on the screen and exit the program.
 
 <br><br>
-Once the file is opened correctly, we can use the file descriptor returned by <code>open</code> to map the memory to a main memory location. As we have already seen in the intro, the <code>mmap</code> function requires 6 arguments, but the calling procedure for AARCH32 reserves only 4 register to pass parameters. This means that the function will look for the last two parameters at the top 2 positions of the stack. Therefore when working with the 32bit OS we will need to push these two parameters into the stack and pop them once the function is called, while with 64 bits we can use x0,...,x5 without problems:
+Once the file is opened correctly, we can use the file descriptor returned by <code>open</code> to map the memory to a main memory location. As we have already seen in the intro, the <code>mmap</code> function requires 6 arguments, but the calling procedure for AARCH32 reserves only 4 register to pass parameters. This means that the function will look for the last two parameters at the top 2 positions of the stack. Therefore when working with the 32bit OS we will need to push these two parameters into the stack and pop them once the function is called:
 
 <table>
 <tr>
@@ -194,12 +194,9 @@ Here's the code to perform these operations:
 </pre></code></td>-->
 </tr>
 </table>
-<h5 id="loadSingle">NB:</h5> We need to load a 32 bit register and using the simple <code>ldr</code> in AArch64 would be a mistake. In fact in this architecture you cannot perform a misaligned memory access, as the one in our case (an address ending with -04 cannot be directly accessed in a 64bits architecture). Trying to do this will probably result in a segmentation fault. The instruction ldrsw (load single word) makes all the work for you. </div><br>
-Now that we have selected the function of the pin, we're ready to modify the pin level.
-<br>
 
 <h4 id="readState"> 3 - Read the state of a pin </h4>
-The implementation of the read function is made in gpioPinRead.s files (<a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/LabButtonCounter/32bit/gpioPinRead32.s">32bit</a>, <a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/LabButtonCounter/64bit/gpioPinRead64.s">64bit</a>).
+The implementation of the read function is made in gpioPinRead.s files (<a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/LabButtonCounter/32bit/gpioPinRead32.s">32bit</a>.
 This function needs as input the address of the GPIO in mapped memory and the number of the pin of which you want to read the state.<br>
 First of all, you have to find the address of GPLEV0-GPLEV1 registers, the registers in which the states of the pins are saved (see <a href="https://github.com/elisa2995/RaspberryGPIO_LAB/wiki/GPIO#pinSetting">GPIO introduction</a>). To do so you simply have to add the offset of GPLEV (you can find it in Broadcom documentation) to the GPIO address in mapped memory.
 
@@ -215,7 +212,7 @@ First of all, you have to find the address of GPLEV0-GPLEV1 registers, the regis
 </table>
 
 Then you have to find in which GPLEV registers (GPLEV0 or GPLEV1) there is the field of the pin of interest and the position of this field.
-The number of the GPLEV register can be found dividing the number of the pin by 32 (in every register there are 32 bit, each one dedicated to a single pin). The relative pin position within the register is given by the remainder of this division. In this part of the code, there are not many differences between the implementations in the two different architectures, the only thing to point out is that in AArch64 we use Wn registers, which allow accessing only the lower 32 bits of Xn registers (NB: when using Wn registers, the higher bits of the double word are not preserved).
+The number of the GPLEV register can be found dividing the number of the pin by 32 (in every register there are 32 bit, each one dedicated to a single pin). The relative pin position within the register is given by the remainder of this division. 
 <table>
 <tr>
 <th>32 bit</th>
@@ -250,8 +247,6 @@ The only thing left to do is reading the state of the pin of interest. To do so 
 At this point, we need to clear all the other bits in the registers: therefore we perform AND operation with the mask 0x1. In this way, we obtain the value we are looking for.
 <a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/PinRead02.png"><img src="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/PinRead02.png"></a>
 
-It is important to notice that in AArch64 the load is performed with the instruction <code>ldrsw   x17, [x15]</code>. <br><code>ldrsw   Xn, [Xm]</code> is a very useful instruction that you can use when you need to retrieve only a word (32 bit) from the memory. In fact, it goes to the address specified by Xm, that can also not be a multiple of 8 bytes(normal <code>ldr</code> gives segmentation fault with this type of addresses) and retrieves only a word that is saved in the lowest part of Xn, so Wn.
-
 <table>
 <tr>
 <th>32 bit</th>
@@ -276,13 +271,11 @@ mov w0, w17       // return if the pin is high/low
 </tr>
 </table>
 
-The function gpioPinRead is called from the main function in both implementations.
-In the main there are two loops:
+The function gpioPinRead is called from the main function. There are two loops:
 <ul>
-<li>an outer loop (countLoop) that each time the button is pushed prints on screen the value od the counter and decrements it</li>
+<li>an outer loop (countLoop) that each time the button is pushed prints on screen the value of the counter and decrements it</li>
 <li>an inner loop (readAgain) that keeps reading the state of the button and ends only when a rising edge is detected</li>
 </ul>
-The implementations in the two architectures are pretty much the same.
 <table>
 <tr>
 <th>32 bit</th>
@@ -291,8 +284,8 @@ The implementations in the two architectures are pretty much the same.
 <tr>
 <td><pre><code> 
 readAgain:
-ldr r0, =1	@ MODIFY THIS VALUE TO SEE THE EFFECT THE BOUNCE
-bl usleep
+@ldr r0, =1	@ UNCOMMENT TO SEE THE EFFECT THE BOUNCE
+@bl usleep
 	
 mov r7, r8	@ save old level of the pin in r7
 
