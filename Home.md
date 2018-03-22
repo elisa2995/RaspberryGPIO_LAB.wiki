@@ -9,9 +9,14 @@ You will have to take this basic steps:
 - Reset your SD card with a tool like <a href="https://www.sdcard.org/downloads/formatter_4/#download">SD Formatter</a>
 - Burn the image onto the SD card, you can use <a href="https://etcher.io/">Etcher</a>
 
-When the boot is completed, you should verify to have on your OS a working version of the GNU Project Debugger (<a href="https://www.gnu.org/software/gdb/">GDB</a>) for debugging purposes. It is already installed on Raspbian, while on Gentoo you have to run
-<code>sudo emerge gdb</code>
-
+When the boot is completed, you should verify to have on your OS a working version of the GNU Project Debugger (<a href="https://www.gnu.org/software/gdb/">GDB</a>) for debugging purposes. It is already installed on Raspbian, while on Gentoo you have to download a version of gdb (we downloaded the last uploaded version 8.0 <a href="http://ftp.gnu.org/gnu/gdb/gdb-8.0.tar.gz">gdb-8.0.tar.gz</a>). To install it you have to go to the directory in which it is saved and run the following commands:
+<ul>
+<li><code>tar -xvvzf gdb-8.0.tar.gz</code></li>
+<li><code>cd gdb-8.0</code></li>
+<li><code>./configure</code></li>
+<li><code>make</code></li>
+<li><code>sudo make install</code></li>
+</ul>
 To work with the Raspberry Pi you can simply attach it to a monitor, a mouse and a keyboard but you can also work with it remotely from your laptop.
 
 <h3> Working remotely with the Raspberry Pi</h3>
