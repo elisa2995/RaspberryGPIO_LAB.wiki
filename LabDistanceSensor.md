@@ -1,4 +1,4 @@
-The aim of this laboratory is to use an ultrasonic distance sensor to detect objects and print to screen their distance. With this program it will be possible to see the side effect of using polling when the available CPUs are particularly. The source code can be found <a href="https://github.com/elisa2995/RaspberryGPIO_LAB/tree/master/LabDistanceSensor">here</a>.
+The aim of this laboratory is to use an ultrasonic distance sensor to detect objects and print to screen their distance. With this program it will be possible to see the side effect of using polling when the available CPUs are heavly loaded. The source code can be found <a href="https://github.com/elisa2995/RaspberryGPIO_LAB/tree/master/LabDistanceSensor">here</a>.
 <h3>Setup</h3>
 For the circuit setup you will need:
 <ul>
@@ -22,7 +22,7 @@ The sensor works as follow: when the TRIGGER pin is kept HIGH for at leat 10 us 
 <h3>How the program works</h3>
 The program does the following operations:
 <ol>
-<li>Map the GPIO memory to a main memory location so that we can access it (see "Mapping the GPIO memory to a main memory location" of previous exercises)</li>
+<li>Map the GPIO memory to a main memory location to access it (see "Mapping the GPIO memory to a main memory location" of previous exercises)</li>
 <li>Configure the ECHO pin as input and the TRIGGER pin as output (see "Configure the pin function" explanation in previous exercises)</li>
 <li>For 8 times:<ul>
 <li>Pull up the TRIGGER pin for 10 us and then pull it down (see <a href="#setState">Set the state of a pin</a>)</li>
@@ -38,7 +38,7 @@ To set the state of a pin you either have to:
 <li>Write a 1 in the proper bit of GPSETx register -> pin level becomes HIGH</li>
 <li>Write a 1 in the proper bit of GPCLEARx register -> pin level becomes LOW</li>
 </ul>
-This is similar to reading the value of the pin as explained in the previous paragraph, but instead of just loading and shifting the register, you also need to store it back with the value of the pin of interested modified. If you write a 0 to any of the two register, this will have no effect.
+This is similar to reading the value of the pin as explained in the previous lab, but instead of just loading and shifting the register, you also need to store it back with the modified value of the pin of interest. If you write a 0 to any of the two register, this will have no effect.
 The functionalities to modify the value of GPSET registers are implemented in gpioPinSet32.s, while the one to modify GPCLEAR registers are implemented in gpioPinClear32.s. The two codes are basically the same, the only thing that changes is the value of the offset of the two set of registers.
 <table>
 <tr>
@@ -86,13 +86,13 @@ str	w17, [x15]			// update register
 The program counts the round trip time of the echo, in order to retrieve the distance of the detected object. <br>
 To do so it exploits the System Timer of the Raspberry Pi.
 <h4>System Timer</h4>
-For counting the time, we had to map the registers of the System Timer in the main memory. To do so we had to access <code>/dev/mem</code>, hence to let this program work <b>it is mandatory</b> to run it as <code>root</code>.
-The mapping process is the same discussed at "Mapping the GPIO memory to a main memory location". Since we had to do the mapping twice (once for the GPIO memory and once for the System Timer memory) we created a source file which
+For counting the time, you have to map the registers of the System Timer in the main memory. To do so you have to access <code>/dev/mem</code>, hence to let this program work <b>it is mandatory</b> to run it as <code>root</code>.
+The mapping process is the same discussed at "Mapping the GPIO memory to a main memory location". Since the mapping has to be done twice (once for the GPIO memory and once for the System Timer memory) there is a source file which
 implements the whole mapping logic (<code><a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/LabDistanceSensor/32bit/map32.s">map32.s</a></code>).
 The functions that use the System Timer are implemented in <code><a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/LabDistanceSensor/32bit/systemTimer32.s">SystemTimer32</a></code>.
 These functions are:
 <ul>
-<li><code>getTimestamp</code><br> This function returns the current timestamp. This value is represented as a 64 bit number so to store the whole content in AArch32 we have to use two registers. (Even if it could seem easier to get this value in AArch64, trying to load it with a single <code>ldr</code> would lead to a segmentation fault because the address is not a multiple of 8 bytes(to solve this problem it is necessary to load the higher and lower part separately and then combine them in a single 64 register).)
+<li><code>getTimestamp</code><br> This function returns the current timestamp. This value is represented as a 64 bit number so to store the whole content in AArch32 we have to use two registers. (HInt for 64 bit implementation: even if it could seem easier to get this value in AArch64, trying to load it with a single <code>ldr</code> would lead to a segmentation fault because the address is not a multiple of 8 bytes(to solve this problem it is necessary to load the higher and lower part separately and then combine them in a single 64 register).)
 <table>
 <tr>
 <td>32 bit</td>
@@ -143,15 +143,15 @@ sub 	x0, x1, x0
 
 <h4>Where is the object?</h4>
 The Ultrasonic Sensor sends out a high-frequency sound pulse. As the wave hits an object it is reflected back. 
-The speed of sound is 340 meters per second in air, so we can determine the distance of the detected object with this simple calculation:<br><br>
+The speed of sound is 340 meters per second in air, so you can determine the distance of the detected object with this simple calculation:<br><br>
 
 distance [cm]= (sound_speed[cm/μs] * elapsed_time[μs])/2 = 
 <br>= (340 *10^-4 [cm/μs]) * (elapsed_time[μs]) /2 =
 <br>= 170 * 10^-4 *elapsed_time [cm] ≃ elapsed_time/58 [cm]
 
 You have to divide by 2 because the sound wave has to travel to the object and back.
-The time that we have to use is the elapsed time between when an ultrasonic wave is transmitted and when it is received.
-To have a more reliable result, the program takes the measure 8 times and then it does the average. Measures (in term of elapsed time) are saved into a file called measures.txt. 
+The time that you have to use is the elapsed time between when an ultrasonic wave is transmitted and when it is received.
+
 <hr>
 <h3 id="poll">CPU stress and polling performance</h3>
 To see how polling performance is affected by different CPU workloads, you can exploit:
@@ -159,7 +159,7 @@ To see how polling performance is affected by different CPU workloads, you can e
 <li>stress tool (<code>sudo apt-get install stress</code> on Raspbian or <code>sudo emerge stress</code> on Gentoo).</li>
 <li><a href="https://github.com/opsengine/cpulimit#install-instructions">CPU usage limiter</a></li> 
 <li><a href="http://man7.org/linux/man-pages/man1/top.1.html"><code>top</code></a> command, to display Linux processes</li>
-<li>A program able to generate heavy workload (you can use one of the previous program exercise commenting the delay in the loop that does the polling)</li>
+<li>A program able to generate heavy workload (you can use the program of LabCounter commenting the delay in the polling loop)</li>
 </ul>
 You can try to stress progressively the 4 CPUs (percentages are reported as based on a single CPU - e.g. 200% means that 2 CPUs are fully stressed).<br>
 For example to stress the CPUs at 320% you can run:<br><br>
@@ -231,7 +231,7 @@ Here you have the measures aggregated into boxplots: <br><br>
 </tbody>
 </table>
 <br>
-From the charts we can see that:
+From the charts you can see that:
 <ul>
 <li>The performance is not affected as long as 1 CPU is free</li>
 <li>When the object is closer (17 cm), the measure is quite stable</li>
