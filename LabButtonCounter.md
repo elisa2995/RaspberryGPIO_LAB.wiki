@@ -1,6 +1,6 @@
 In this part of the laboratory you will see a program implemented using ARM at 32bit, which decrements a counter each time a button is pressed. The value of the counter is printed on the standard output. With this program it will be possible to see the side effect of button bouncing.
 The source code can be found <a href="https://github.com/elisa2995/RaspberryGPIO_LAB/tree/master/LabButtonCounter">here</a>.
-<h3>Setup</h3>
+<h3>Setup</h3> 
 For the circuit setup you will need:
 <ul>
 <li>4 male-male wires</li>
@@ -19,7 +19,6 @@ Following the instruction that you can find in the video, build the circuit disp
 </table>
 <hr>
 <h3>How the program works</h3>
-An overview:<br>
 The initialization part does what is needed to access the memory, and configures the pin functions (pin 17 is an INPUT). 
 Then the program works as follows:
 <ul><li>The level of the pin is constantly monitored in a loop.</li>
