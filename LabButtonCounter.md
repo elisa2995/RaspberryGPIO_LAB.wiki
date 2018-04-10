@@ -28,15 +28,15 @@ Then the program works as follows:
 The program consists of 3 source files, each of them implementing a different functionality. 
 In this program we need to :
 <ol>
-<li><a href="https://github.com/elisa2995/RaspberryGPIO_LAB/wiki/LabButtonCounter#mapping">Map the GPIO memory to a main memory location so that we can access it</a> </li>
+<li><a href="https://github.com/elisa2995/RaspberryGPIO_LAB/wiki/LabButtonCounter#mapping">Map the GPIO memory to a main memory location to access it</a> </li>
 <li><a href="https://github.com/elisa2995/RaspberryGPIO_LAB/wiki/LabButtonCounter#configure">Configure the pin function to input </a></li>
 <li><a href="https://github.com/elisa2995/RaspberryGPIO_LAB/wiki/LabButtonCounter#readState">Read the state of the button and decrement consequently a counter</a></li>
 </ol>
 
 <h4 id="mapping">1 - Mapping the GPIO memory to a main memory location</h4>
 
-As explained in the introduction, we first need to open the device file, which in case we're working with Raspbian (32bits) is <code>dev/gpiomem</code>. 
-Calling the open function is straightforward: since it needs 2 parameters, we need to load them in the first two registers (r0,r1 - x0,x1) as established by the Procedure Call Standard. Then we just branch and link to the function, which will return in register r0(/x0) the file descriptor.
+As explained in the introduction, you first need to open the device file, which in case you're working with Raspbian (32bit) is <code>dev/gpiomem</code>. 
+Calling the open system call is straightforward: since it needs 2 parameters, you need to load them in the first two registers (r0,r1) as established by the Procedure Call Standard. Then we just branch and link to the function, which will return in register r0 the file descriptor.
 
 <table>
 <tr>
@@ -63,10 +63,10 @@ bl      open
 </tr>
 </table>
 
-The instructions following the reported ones, check whether the file was opened correctly or not (open returns a -1 if an error occurred) and eventually print an error message on the screen and exit the program.
+The instructions following the reported ones check whether the file was opened correctly or not (open returns a -1 if an error occurred) and eventually print an error message on the screen and exit the program.
 
 <br><br>
-Once the file is opened correctly, we can use the file descriptor returned by <code>open</code> to map the memory to a main memory location. As we have already seen in the intro, the <code>mmap</code> function requires 6 arguments, but the calling procedure for AARCH32 reserves only 4 register to pass parameters. This means that the function will look for the last two parameters at the top 2 positions of the stack. Therefore when working with the 32bit OS we will need to push these two parameters into the stack and pop them once the function is called:
+Once the file is opened correctly, you can use the file descriptor returned by <code>open</code> to map the memory to a main memory location. As you can see in the GPIO page, the <code>mmap</code> function requires 6 arguments, but the calling procedure for AARCH32 reserves only 4 register to pass parameters. This means that the function will look for the last two parameters at the top 2 positions of the stack. Therefore, you will need to push these two parameters into the stack and pop them once the function is called:
 
 <table>
 <tr>
@@ -109,10 +109,10 @@ Once the file is opened correctly, we can use the file descriptor returned by <c
 </table>
 
 <h4 id="configure">2 - Configure the pin function</h4>
-Now that we can access the GPIO registers, we need to configure the function of the pin, hence we need to modify the GPFSEL registers, which can be found at the beginning of the GPIO memory.
+Now that you can access the GPIO registers, you need to configure the function of the pin, hence you need to modify the GPFSEL registers, which can be found at the beginning of the GPIO memory.
 <br>
-The part of the program that is in charge of configuring the pin functions is implemented in the assembly files gpioPinFSelectxx.s. This file basically consist of a single routine, which takes as input the address of the GPIO in mapped memory, the pin number and the desired function, and updates the right register accordingly. This routine will be called outside this file, hence it is made global through the global directive.
-<br> Each GPFsel register configures up to 10 pins, and reserver 3 bits for each pin (hence bit 30-31 are not used). As reported in the BCM2835 documentation at page 92, the function codes are:
+The part of the program that is in charge of configuring the pin functions is implemented in the assembly files gpioPinFSelect32.s. This file basically consist of a single routine, which takes as input the address of the GPIO in mapped memory, the pin number and the desired function, and updates the right register accordingly. This routine will be called outside this file, hence it is made global through the global directive.
+<br> Each GPFsel register configures up to 10 pins, and reserves 3 bits for each pin (so bit 30-31 are not used). As reported in the BCM2835 documentation at page 92, the function codes are:
 <ul>
 <li>000 = input</li>
 <li>001 = output</li>
@@ -125,17 +125,17 @@ The part of the program that is in charge of configuring the pin functions is im
 </ul>
 For the aim of this program we need to configure pin 17 as an input, therefore the third parameter passed to the function is 0. 
 
-<br>The first thing to do now, is to find out the address of the register we're going to modify, which will be the sum a base and an offset. The base is the address of the GPIO in mapped memory and the offset is calculated as follows:
+<br>The first thing to do now, is to find out the address of the register ypu're going to modify, which will be the sum of a base and an offset. The base is the address of the GPIO in mapped memory and the offset is calculated as follows:
 <br><code>offset = (pinNumber/pins_per_regs)*4 (bytes for each register)</code> <br>
-(which in our case is (17/10)\*4 = 1\*4=4, you can see in the <a href="#pin17fsel">image</a> that this is the correct offset that we need to access GPFSEL1). At this point, we can load the register of interest, in order to modify its value and store it back. 
+(which in this case is (17/10)\*4 = 1\*4=4, you can see in the <a href="#pin17fsel">image</a> that this is the correct offset that we need to access GPFSEL1). At this point, we can load the register of interest, in order to modify its value and store it back. 
 
-<br>Next we have to find out which bits we have to modify, the "internal offset" in the register. To do so we calculate the remainder of the previous division 
+<br>Next you have to find out which bits you have to modify, the "internal offset" in the register. To do so you can calculate the remainder of the previous division 
 <br><code>remainder = pinNumber - pinNumber\*offset</code><br>
- and multiply it by 3, because each pin is configured by 3 bits (in our case remainder = 17-1*10=7 hence the internal offset will be 21, as you can see from the figure below). The internal offset indicates the number of shifts that we have to perform to place the function number in the right position.
+ and multiply it by 3, because each pin is configured by 3 bits (in this case remainder = 17-1*10=7 hence the internal offset will be 21, as you can see from the figure below). The internal offset indicates the number of shifts that you have to perform to place the function number in the right position.
 
 <br>The following images will make it all clearer:
 <a id="pin17fsel" href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/pin17FSEL.png"><img src="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/pin17FSEL.png"></a>
-At this point we can clear the 3 bits of intereset (<code>bic</code>) and then insert the new function with an <code>orr</code> instruction. Once we've done this, we're ready to store the value back into the memory.
+At this point you can clear the 3 bits of interest (<code>bic</code>) and then insert the new function with an <code>orr</code> instruction. Once you've done this, you're ready to store the value back into the memory.
 Here's the code to perform these operations:
 <table>
 <tr>
@@ -195,7 +195,7 @@ Here's the code to perform these operations:
 </table>
 
 <h4 id="readState"> 3 - Read the state of a pin </h4>
-The implementation of the read function is made in gpioPinRead.s files (<a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/LabButtonCounter/32bit/gpioPinRead32.s">32bit</a>.
+The implementation of the read function is made in <a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/LabButtonCounter/32bit/gpioPinRead32.s">gpioPinRead32.s</a> file.
 This function needs as input the address of the GPIO in mapped memory and the number of the pin of which you want to read the state.<br>
 First of all, you have to find the address of GPLEV0-GPLEV1 registers, the registers in which the states of the pins are saved (see <a href="https://github.com/elisa2995/RaspberryGPIO_LAB/wiki/GPIO#pinSetting">GPIO introduction</a>). To do so you simply have to add the offset of GPLEV (you can find it in Broadcom documentation) to the GPIO address in mapped memory.
 
@@ -241,9 +241,9 @@ add x15, x15, x19     // address of GPSETn,
 </tr>
 </table>
 
-The only thing left to do is reading the state of the pin of interest. To do so we load the entire register of which we want to retrieve a single bit (suppose it is bit N), and for this purpose, we perform N shifts right on the register: in this way we put the bit of interest in the less significant bit of the word.
+The only thing left to do is reading the state of the pin of interest. To do so you can load the entire register of which you want to retrieve a single bit (suppose it is bit N), and for this purpose, ypu can perform N shifts right on the register: in this way you put the bit of interest in the less significant bit of the word.
 <a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/PinRead01.png"><img src="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/PinRead01.png"></a>
-At this point, we need to clear all the other bits in the registers: therefore we perform AND operation with the mask 0x1. In this way, we obtain the value we are looking for.
+At this point, you need to clear all the other bits in the registers: therefore you can perform AND operation with the mask 0x1. In this way, you obtain the value you are looking for.
 <a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/PinRead02.png"><img src="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/PinRead02.png"></a>
 
 <table>
@@ -320,7 +320,7 @@ bne readAgain	// if not rising edge
 </table>
 <hr>
 <h3>Button Bouncing</h3>
-If you try to press the button on the side, you will see that sometimes the value of the counter decrements 2 times instead of 1. The reason of this behavior is button bouncing: when you press the button, it can happen that the mechanical part vibrates and that the contact is not immediately stable. To better observe this phenomenon you can use the oscilloscope as illustrated in the video. To deal with this problem it is possible to add a delay after the rising edge is detected, you can do so by uncommenting lines which make the process sleep between one read and the other.
+If you try to press the button on the side, you will see that sometimes the value of the counter decrements more than one time. The reason of this behavior is button bouncing: when you press the button, it can happen that the mechanical part vibrates and that the contact is not immediately stable. To better observe this phenomenon you can use the oscilloscope as illustrated in the video. To deal with this problem it is possible to add a delay in the reading loop, you can do so by uncommenting lines which make the process sleep between one read and the other.
 <center>
 <a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/oscilloscope.png"><img src="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/oscilloscope.png"></img></a>
 </center>
@@ -328,9 +328,9 @@ If you try to press the button on the side, you will see that sometimes the valu
 <h4>Implementing the program at 64 bit</h4>
 Now you can implement this same program at 64 bits. The implementation is straightforward, but take care of this issues:
 <ul>
-<li>Aarch64 has 31 register in user mode, which name is x0-x30. To access only the lower part of these register you can use w0-w30.</li>
-<li>Aarch64 reserves registers x0-x7 to pass parameters, while in Aarch32 we could only use r0-r3 and any further parameter was passed through the stack. (Useful in calling mmap).</li>
-<li>Access to GPIO register is assumed to be on 32 bit. Trying to access with a load a register which address ends with -04 may cause a segmentation fault (misaligned memory access), therefore consider using ldrsw, which loads a single 32 bit word.</li>
+<li>Aarch64 has 31 registers in user mode, which name is x0-x30. To access only the lower part of these register you can use w0-w30.</li>
+<li>Aarch64 reserves registers x0-x7 to pass parameters, while in Aarch32 you could only use r0-r3 and any further parameter is passed through the stack. (Useful in calling mmap).</li>
+<li>Access to GPIO registers is assumed to be on 32 bit. Trying to access a memory location, which address is not a multiple of 8, with a load may cause a segmentation fault (misaligned memory access), therefore consider using ldrsw, which loads a single 32 bit word.</li>
 <li>In 64 bit ISA there are not push and pop instructions, so to do these operations you have to directly store and load the values into the stack. You can take advantage of the instructions stp and ldp that allow you, respectively, to store and load 2 registers at a time (in this way it's easier to maintain the alignment of the stack, that has to be 16 bytes)</li>
 <li>In 64 bit ISA there is an instruction (ret) that directly branches to the address contained in lr. Use this instead of bx lr.</li>
 <li>In 64 bit isa the predicators can only be added to the branch instruction b while in 32 bit ISA it's possible to use them with generic instructions</li>
