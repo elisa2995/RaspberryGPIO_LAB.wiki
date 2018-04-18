@@ -320,7 +320,7 @@ bne readAgain	// if not rising edge
 </table>
 <hr>
 <h3>Button Bouncing</h3>
-If you try to press the button on the side, you will see that sometimes the value of the counter decrements more than one time. The reason of this behavior is button bouncing: when you press the button, it can happen that the mechanical part vibrates and that the contact is not immediately stable. To better observe this phenomenon you can use the oscilloscope as illustrated in the video. To deal with this problem it is possible to add a delay in the reading loop, you can do so by uncommenting lines which make the process sleep between one read and the other.
+If you try to press the button on the side, you will see that sometimes the value of the counter decrements more than one time. The reason of this behavior is button bouncing: when you press the button, it can happen that the mechanical part vibrates and that the contact is not immediately stable. To better observe this phenomenon you can use the oscilloscope as illustrated in the <a href="https://www.youtube.com/watch?v=k_40voY5WgE">video</a>. To deal with this problem it is possible to add a delay in the reading loop, you can do so by uncommenting lines which make the process sleep between one read and the other.
 <center>
 <a href="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/oscilloscope.png"><img src="https://github.com/elisa2995/RaspberryGPIO_LAB/blob/master/media/oscilloscope.png"></img></a>
 </center>
