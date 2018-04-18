@@ -1,4 +1,4 @@
-The aim of this laboratory is to learn how to use the GPIO of the Raspberry PI model B and evaluate effects of polling.
+The aim of this laboratory is to learn how to use the GPIO of the Raspberry PI model B and evaluate effects of polling. Additional explaination for the setup can be found in this <a href="https://www.youtube.com/watch?v=k_40voY5WgE">video</a>.
 <h3> Setup</h3>
 First of all, it is necessary to install two different operating systems on the Raspberry Pi, one working at 32 bits and one at 64 bits. It's recommended to use two different SD cards.
 
@@ -23,4 +23,4 @@ To work with the Raspberry Pi you can simply attach it to a monitor, a mouse and
 To work remotely with the board you can link it with an Ethernet cable to a modem; in this way you are able to access it exploiting the network protocol SSH.
 If you use Linux you can use this protocol directly from the command line (ssh username@remoteIP), while if you are on Windows you can download <a href="https://www.putty.org/">PuTTY</a>, an SSH and telnet client. The default username and password can be found in the documentation of the OS running on the board (Raspbian: username=pi pwd=raspberry; Gentoo: username=demouser pwd=raspberrypi64).
 <br>Moreover, you have to verify that SSH is enabled on your OS (for example it's disabled by default on Rasbian). You also have to find the IP address of the device and to do so you can use an Android app, <a href="https://play.google.com/store/apps/details?id=com.overlook.android.fing">fing</a>. 
-If you decide to work remotely, you can exploit the Secure File Transfer Protocol to transfer files from your laptop to the board, using a sftp client such as (<a href="https://filezilla-project.org/download.php">FileZilla</a>).
+If you decide to work remotely, you can either use a command line text editor or exploit the Secure File Transfer Protocol to transfer files from your laptop to the board, using a sftp client such as (<a href="https://filezilla-project.org/download.php">FileZilla</a>).
