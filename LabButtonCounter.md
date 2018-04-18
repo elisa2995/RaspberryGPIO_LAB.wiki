@@ -7,7 +7,7 @@ For the circuit setup you will need:
 <li>A button</li>
 <li>A 220 Ohm resistor</li>
 </ul>
-Following the instruction that you can find in the video, build the circuit displayed in the figure and connect it to the board. 
+Following the instruction that you can find in the <a href="https://www.youtube.com/watch?v=k_40voY5WgE">video</a>, build the circuit displayed in the figure and connect it to the board. 
 
 <table>
 <tr>
